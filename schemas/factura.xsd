@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+
+    
+    <xs:simpleType name="TipoRif">
+        <xs:restriction base="xs:string">
+            <xs:pattern value="[JVEG]-[0-9]{8}-[0-9]"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <xs:simpleType name="MontoNoNegativo">
+        <xs:restriction base="xs:decimal">
+            <xs:minInclusive value="0.00"/>
+            <xs:fractionDigits value="2"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <xs:simpleType name="MontoPositivo">
+        <xs:restriction base="xs:decimal">
+            <xs:minInclusive value="0.01"/>
+            <xs:fractionDigits value="2"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <xs:simpleType name="TextoNoVacio">
+        <xs:restriction base="xs:string">
+            <xs:minLength value="1"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    
+    <xs:simpleType name="TipoHashSHA256">
+        <xs:restriction base="xs:string">
+            <xs:pattern value="[0-9a-fA-F]{64}"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    
+    <xs:element name="factura">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="metadatos">
+                    <xs:complexType>
+                        <xs:sequence>
+                            <xs:element name="numeroDeFactura" type="TextoNoVacio"/>
+                            <xs:element name="fechaDeEmision" type="xs:date"/>
+                            <xs:element name="moneda">
+                                <xs:simpleType>
+                                    <xs:restriction base="xs:string">
+                                        <xs:enumeration value="USD"/>
+                                        <xs:enumeration value="VES"/>
+                                        <xs:enumeration value="EUR"/>
+                                    </xs:restriction>
+                                </xs:simpleType>
+                            </xs:element>
+                        </xs:sequence>
+                    </xs:complexType>
+                </xs:element>
+
+                <xs:element name="proveedor">
+                    <xs:complexType>
+                        <xs:sequence>
+                            <xs:element name="nombre" type="TextoNoVacio"/>
+                            <xs:element name="ubicacion" type="TextoNoVacio"/>
+                            <xs:element name="rif" type="TipoRif"/>
+                            <xs:element name="descripcion" type="xs:string" minOccurs="0"/>
+                        </xs:sequence>
+                    </xs:complexType>
+                </xs:element>
+
+                <xs:element name="receptor">
+                    <xs:complexType>
+                        <xs:sequence>
+                            <xs:element name="nombre" type="TextoNoVacio"/>
+                            <xs:element name="rif" type="TipoRif"/>
+                            <xs:element name="ubicacion" type="TextoNoVacio"/>
+                        </xs:sequence>
+                    </xs:complexType>
+                </xs:element>
+
+                <xs:element name="operaciones">
+                    <xs:complexType>
+                        <xs:sequence>
+                            <xs:element name="operacion" maxOccurs="unbounded" minOccurs="1">
+                                <xs:complexType>
+                                    <xs:sequence>
+                                        <xs:element name="codigo" type="TextoNoVacio"/>
+                                        <xs:element name="nombreProducto" type="TextoNoVacio"/>
+                                        <xs:element name="cantidad" type="xs:positiveInteger"/>
+                                        <xs:element name="descripcion" type="xs:string" minOccurs="0"/>
+                                        <xs:element name="precioUnidad" type="MontoPositivo"/>
+                                        <xs:element name="totalLinea" type="MontoPositivo"/>
+                                    </xs:sequence>
+                                </xs:complexType>
+                            </xs:element>
+                        </xs:sequence>
+                    </xs:complexType>
+                </xs:element>
+
+                <xs:element name="totales">
+                    <xs:complexType>
+                        <xs:sequence>
+                            <xs:element name="subtotal" type="MontoPositivo"/>
+                            <xs:element name="descuento" type="MontoNoNegativo"/>
+                            <xs:element name="ivaPorcentaje" type="MontoNoNegativo"/>
+                            <xs:element name="iva" type="MontoNoNegativo"/>
+                            <xs:element name="total" type="MontoPositivo"/>
+                        </xs:sequence>
+                    </xs:complexType>
+                </xs:element>
+
+                <xs:element name="firmaElectronica" minOccurs="0">
+                    <xs:complexType>
+                        <xs:sequence>
+                            <xs:element name="algoritmo" type="xs:string"/>
+                            <xs:element name="hashDocumento" type="TipoHashSHA256"/>
+                            <xs:element name="selloDigital" type="xs:base64Binary"/>
+                            <xs:element name="firmadoPor" type="xs:string"/>
+                            <xs:element name="fechaFirma" type="xs:dateTime"/>
+                        </xs:sequence>
+                    </xs:complexType>
+                </xs:element>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+</xs:schema>
